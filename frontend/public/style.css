@@ -1,14 +1,14 @@
-/* ---------- RCB-inspired account styles ---------- */
+/* ---------- Account styles ---------- */
 :root {
   color-scheme: dark;
-  --rcb-red: #e31b3d;
-  --rcb-red-dark: #a50f2d;
-  --rcb-gold: #f5bd4f;
+  --accent: #5b8cff;
+  --accent-dark: #3866c9;
+  --accent-light: #90adff;
   --surface: rgba(15, 10, 12, 0.94);
   --surface-muted: #211719;
   --text: #f8f2ed;
   --text-muted: #c3b4b1;
-  --border: rgba(245, 189, 79, 0.28);
+  --border: rgba(144, 173, 255, 0.24);
 }
 
 * {
@@ -21,9 +21,9 @@ body {
   font-family: "Segoe UI", Arial, sans-serif;
   color: var(--text);
   background:
-    radial-gradient(ellipse at 50% 5%, rgba(227, 27, 61, 0.28), transparent 42%),
+    radial-gradient(ellipse at 50% 5%, rgba(91, 140, 255, 0.22), transparent 42%),
     repeating-linear-gradient(90deg, transparent 0 34px, rgba(255, 255, 255, 0.018) 35px 37px),
-    linear-gradient(145deg, #10090b, #270b12 52%, #10090b);
+    linear-gradient(145deg, #090b12, #11182a 52%, #090b12);
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -40,7 +40,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 26px;
   background: #100b0d;
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55), 0 0 70px rgba(227, 27, 61, 0.12);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55), 0 0 70px rgba(91, 140, 255, 0.12);
 }
 
 .auth-hero {
@@ -53,8 +53,8 @@ body {
   background:
     linear-gradient(90deg, rgba(14, 7, 9, 0.94), rgba(14, 7, 9, 0.76) 42%, rgba(14, 7, 9, 0.16)),
     linear-gradient(0deg, #10090c 0%, transparent 58%),
-    url("rcb-player.png") right 28% center / auto 100% no-repeat,
-    linear-gradient(115deg, #3c0d17, #10090c 70%);
+    radial-gradient(circle at 78% 32%, rgba(144, 173, 255, 0.24), transparent 30%),
+    linear-gradient(115deg, #18233b, #0d111d 70%);
 }
 
 .hero-content {
@@ -66,7 +66,7 @@ body {
 .hero-kicker,
 .eyebrow {
   display: block;
-  color: var(--rcb-gold);
+  color: var(--accent-light);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.2em;
@@ -93,27 +93,12 @@ body {
   gap: 8px;
   margin-top: 24px;
   padding: 8px 12px;
-  border: 1px solid rgba(245, 189, 79, 0.55);
+  border: 1px solid rgba(144, 173, 255, 0.55);
   border-radius: 999px;
-  color: var(--rcb-gold);
+  color: var(--accent-light);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
-}
-
-.brand-logo {
-  position: fixed;
-  top: 16px;
-  left: 18px;
-  z-index: 4;
-  width: 74px;
-  height: 74px;
-  padding: 5px;
-  border: 1px solid var(--rcb-gold);
-  border-radius: 50%;
-  background: var(--rcb-red);
-  object-fit: contain;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
 }
 
 .card {
@@ -125,7 +110,7 @@ body {
   padding: 32px 28px;
   border: 1px solid var(--border);
   border-radius: 18px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 36px rgba(227, 27, 61, 0.12);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 36px rgba(91, 140, 255, 0.12);
   text-align: center;
 }
 
@@ -134,7 +119,7 @@ body {
   position: absolute;
   inset: 0 0 auto;
   height: 4px;
-  background: linear-gradient(90deg, var(--rcb-red-dark), var(--rcb-red), var(--rcb-gold));
+  background: linear-gradient(90deg, var(--accent-dark), var(--accent), var(--accent-light));
 }
 
 .auth-card {
@@ -146,7 +131,7 @@ body {
   padding: clamp(34px, 5vw, 64px);
   border: 0;
   border-radius: 0;
-  background: linear-gradient(145deg, rgba(24, 15, 18, 0.98), rgba(13, 10, 12, 0.99));
+  background: linear-gradient(145deg, rgba(20, 27, 44, 0.98), rgba(13, 16, 25, 0.99));
   box-shadow: none;
   text-align: left;
 }
@@ -171,7 +156,7 @@ body {
 }
 
 h1 {
-  color: var(--rcb-gold);
+  color: var(--accent-light);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 20px;
@@ -180,7 +165,7 @@ h1 {
 .tabs {
   display: flex;
   margin-bottom: 24px;
-  border-bottom: 1px solid rgba(245, 189, 79, 0.22);
+  border-bottom: 1px solid rgba(144, 173, 255, 0.22);
 }
 
 .tab {
@@ -196,8 +181,8 @@ h1 {
 }
 
 .tab.active {
-  color: var(--rcb-gold);
-  border-bottom: 3px solid var(--rcb-red);
+  color: var(--accent-light);
+  border-bottom: 3px solid var(--accent);
   font-weight: bold;
 }
 
@@ -216,17 +201,17 @@ input {
   width: 100%;
   min-height: 48px;
   padding: 12px 14px;
-  border: 1px solid #52383e;
+  border: 1px solid #3d4962;
   border-radius: 10px;
-  background: #1b1114;
+  background: #171d2b;
   color: var(--text);
   font-size: 15px;
 }
 
 input:focus {
   outline: none;
-  border-color: var(--rcb-gold);
-  box-shadow: 0 0 0 3px rgba(245, 189, 79, 0.14);
+  border-color: var(--accent-light);
+  box-shadow: 0 0 0 3px rgba(144, 173, 255, 0.14);
 }
 
 input::placeholder {
@@ -238,7 +223,7 @@ input::placeholder {
   margin-top: 20px;
   min-height: 50px;
   padding: 13px 16px;
-  background: linear-gradient(120deg, var(--rcb-red-dark), var(--rcb-red));
+  background: linear-gradient(120deg, var(--accent-dark), var(--accent));
   color: #fff;
   border: none;
   border-radius: 10px;
@@ -334,7 +319,7 @@ input::placeholder {
 .btn:focus-visible,
 .profile-button:focus-visible,
 .profile-menu-item:focus-visible {
-  outline: 2px solid var(--rcb-gold);
+  outline: 2px solid var(--accent-light);
   outline-offset: 3px;
 }
 
@@ -357,7 +342,7 @@ input::placeholder {
 }
 
 .card > p strong {
-  color: var(--rcb-gold);
+  color: var(--accent-light);
 }
 
 .profile-menu-container {
@@ -373,7 +358,7 @@ input::placeholder {
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--rcb-red);
+  background: var(--accent);
   color: #fff;
   font-weight: 700;
 }
@@ -383,11 +368,11 @@ input::placeholder {
   height: 42px;
   cursor: pointer;
   font-size: 18px;
-  box-shadow: 0 0 0 3px rgba(245, 189, 79, 0.5);
+  box-shadow: 0 0 0 3px rgba(144, 173, 255, 0.5);
 }
 
 .profile-button:hover {
-  background: var(--rcb-red-dark);
+  background: var(--accent-dark);
 }
 
 .profile-menu {
@@ -505,7 +490,7 @@ input::placeholder {
 }
 
 .account-dialog h2 {
-  color: var(--rcb-gold);
+  color: var(--accent-light);
   margin-bottom: 12px;
 }
 
@@ -527,13 +512,6 @@ input::placeholder {
     grid-template-columns: 1fr;
     min-height: 0;
     border-radius: 22px;
-  }
-
-  .brand-logo {
-    top: 14px;
-    left: 16px;
-    width: 64px;
-    height: 64px;
   }
 
   .auth-hero {

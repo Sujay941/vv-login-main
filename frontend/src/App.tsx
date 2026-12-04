@@ -132,14 +132,13 @@ function LoginPage() {
 
   return (
     <>
-      <img className="brand-logo" src="/rcb-logo.png?v=2" alt="Royal Challengers Bengaluru logo" />
       <main className="auth-layout">
-        <section className="auth-hero" aria-label="RCB inspired welcome">
+        <section className="auth-hero" aria-label="Welcome">
           <div className="hero-content">
-            <span className="hero-kicker">THE RCB SPIRIT</span>
-            <h2>PLAY BOLD.<br />STAND TOGETHER.</h2>
-            <p>Bring your passion. Your next innings starts here.</p>
-            <span className="hero-tag">#PLAYBOLD</span>
+            <span className="hero-kicker">WELCOME</span>
+            <h2>YOUR ACCOUNT.<br />ONE PLACE.</h2>
+            <p>Sign in securely to manage your profile and account.</p>
+            <span className="hero-tag">SECURE ACCESS</span>
           </div>
         </section>
 
@@ -322,7 +321,6 @@ function DashboardPage() {
 
   return (
     <>
-      <img className="brand-logo" src="/rcb-logo.png?v=2" alt="Royal Challengers Bengaluru logo" />
       <div className="profile-menu-container" ref={menuRef}>
         <button
           className="profile-button"
@@ -351,8 +349,8 @@ function DashboardPage() {
 
       <main className="dashboard-page">
         <section className="card dashboard-card">
-          <span className="eyebrow">THE RCB SPIRIT</span>
-          <h1>RCB Dashboard</h1>
+          <span className="eyebrow">ACCOUNT</span>
+          <h1>Dashboard</h1>
           <p className="welcome">Hello, <strong>{currentUser.name}</strong> 👋</p>
           <p>You are logged in as <span>{currentUser.email}</span></p>
           <p>Department: <strong>{currentUser.dept || "Not set"}</strong></p>
