@@ -16,6 +16,8 @@ import type {
   SignupBody,
   UpdateProfileBody,
 } from "../shared/types";
+import { signToken } from "../services/token";
+import { sendError } from "../shared/errors";
 
 const router = Router();
 
@@ -31,23 +33,38 @@ router.post(
   async (req: Request<{}, ApiResponse, Partial<SignupBody>>, res: Response<ApiResponse>) => {
     try {
       // Partial<> = fields might be missing, because the browser could send anything
-            const { name, email, dept, password } = req.body;
+      const body = req.body ?? {};
+      const { name, email, dept, password } = body;
 
       // 1. Check that all fields are filled
-            if (!name || !email || !dept || !password) {
-        res.status(400).json({ message: "Please fill in all fields." });
+      if (!name || !email || !dept || !password) {
+        sendError(res, 400, "VALIDATION_ERROR", "Please fill in all fields.");
         return;
       }
       
-      if (password.length < 6) {
-        res.status(400).json({ message: "Password must be at least 6 characters." });
+      if (typeof password !== "string" || password.length < 6) {
+        sendError(res, 400, "VALIDATION_ERROR", "Password must be at least 6 characters.");
+        return;
+      }
+      if ([name, email, dept].some((value) => typeof value !== "string" || !value.trim()) ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        sendError(res, 400, "VALIDATION_ERROR", "Please provide a valid name, email, and department.");
+        return;
+      }
+
+      if (body.role !== undefined && body.role !== "student" && body.role !== "reviewer") {
+        sendError(res, 400, "VALIDATION_ERROR", "Role must be student or reviewer.");
+        return;
+      }
+      if (body.role === "reviewer") {
+        sendError(res, 403, "FORBIDDEN", "Reviewer accounts must be provisioned by an administrator.");
         return;
       }
 
       // 2. Check if the email is already registered
       const existingUser = await User.findOne({ email: email.toLowerCase() });
       if (existingUser) {
-        res.status(400).json({ message: "This email is already registered. Please login." });
+        sendError(res, 409, "CONFLICT", "This email is already registered. Please login.");
         return;
       }
 
@@ -56,17 +73,24 @@ router.post(
       const hashedPassword = await Bun.password.hash(password);
 
       // 4. Save the new user in MongoDB
-            const user = await User.create({ name, email, dept, password: hashedPassword });
+      // Public signup cannot grant reviewer privileges; reviewers are provisioned by an administrator.
+      const user = await User.create({
+        name: name.trim(),
+        email: email.toLowerCase().trim(),
+        dept: dept.trim(),
+        password: hashedPassword,
+        role: "student",
+      });
 
       // 5. Send a success reply (never send the password back!)
-           res.status(201).json({
+      res.status(201).json({
         message: "Signup successful! You can now login.",
-        user: { id: user._id.toString(), name: user.name, email: user.email, dept: user.dept },
+        user: { id: user._id.toString(), name: user.name, email: user.email, dept: user.dept, role: "student" },
       });
       
     } catch (err) {
       console.error("Signup error:", err);
-      res.status(500).json({ message: "Something went wrong. Please try again." });
+      sendError(res, 500, "INTERNAL_ERROR", "Something went wrong. Please try again.");
     }
   }
 );
@@ -76,37 +100,39 @@ router.post(
   "/login",
   async (req: Request<{}, ApiResponse, Partial<LoginBody>>, res: Response<ApiResponse>) => {
     try {
-      const { email, password } = req.body;
+      const { email, password } = req.body ?? {};
 
       // 1. Check that both fields are filled
-      if (!email || !password) {
-        res.status(400).json({ message: "Please enter email and password." });
+      if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
+        sendError(res, 400, "VALIDATION_ERROR", "Please enter email and password.");
         return;
       }
 
       // 2. Find the user by email
       const user = await User.findOne({ email: email.toLowerCase() });
       if (!user) {
-        res.status(401).json({ message: "Invalid email or password." });
+        sendError(res, 401, "UNAUTHORIZED", "Invalid email or password.");
         return;
       }
 
       // 3. Compare the typed password with the saved hash
       const isMatch = await Bun.password.verify(password, user.password);
       if (!isMatch) {
-        res.status(401).json({ message: "Invalid email or password." });
+        sendError(res, 401, "UNAUTHORIZED", "Invalid email or password.");
         return;
       }
 
       // 4. Success!
-        res.json({
+      const token = signToken(user._id.toString(), user.role ?? "student");
+      res.json({
         message: `Welcome back, ${user.name}!`,
-        user: { id: user._id.toString(), name: user.name, email: user.email, dept: user.dept },
+        user: { id: user._id.toString(), name: user.name, email: user.email, dept: user.dept, role: user.role },
+        ...(token ? { token } : {}),
       });
       
     } catch (err) {
       console.error("Login error:", err);
-      res.status(500).json({ message: "Something went wrong. Please try again." });
+      sendError(res, 500, "INTERNAL_ERROR", "Something went wrong. Please try again.");
     }
   }
 );
@@ -116,22 +142,23 @@ router.patch(
   "/account",
   async (req: Request<{}, ApiResponse, Partial<UpdateProfileBody>>, res: Response<ApiResponse>) => {
     try {
-      const { currentEmail, name, email, dept, currentPassword, newPassword, confirmPassword } = req.body;
+      const { currentEmail, name, email, dept, currentPassword, newPassword, confirmPassword } = req.body ?? {};
 
       if (
         typeof currentEmail !== "string" || !currentEmail.trim() ||
         typeof name !== "string" || !name.trim() ||
         typeof email !== "string" || !email.trim() ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
         typeof dept !== "string" || !dept.trim() ||
         typeof currentPassword !== "string" || !currentPassword
       ) {
-        res.status(400).json({ message: "Please fill in all fields." });
+        sendError(res, 400, "VALIDATION_ERROR", "Please fill in all fields.");
         return;
       }
 
       const user = await User.findOne({ email: currentEmail.toLowerCase().trim() });
       if (!user || !(await Bun.password.verify(currentPassword, user.password))) {
-        res.status(401).json({ message: "Invalid email or password." });
+        sendError(res, 401, "UNAUTHORIZED", "Invalid email or password.");
         return;
       }
 
@@ -144,15 +171,15 @@ router.patch(
           typeof newPassword !== "string" ||
           typeof confirmPassword !== "string"
         ) {
-          res.status(400).json({ message: "Please enter and confirm your new password." });
+          sendError(res, 400, "VALIDATION_ERROR", "Please enter and confirm your new password.");
           return;
         }
         if (newPassword.length < 6) {
-          res.status(400).json({ message: "New password must be at least 6 characters." });
+          sendError(res, 400, "VALIDATION_ERROR", "New password must be at least 6 characters.");
           return;
         }
         if (newPassword !== confirmPassword) {
-          res.status(400).json({ message: "New passwords do not match." });
+          sendError(res, 400, "VALIDATION_ERROR", "New passwords do not match.");
           return;
         }
       }
@@ -163,7 +190,7 @@ router.patch(
         _id: { $ne: user._id },
       });
       if (existingUser) {
-        res.status(409).json({ message: "This email is already registered." });
+        sendError(res, 409, "CONFLICT", "This email is already registered.");
         return;
       }
 
@@ -177,11 +204,11 @@ router.patch(
 
       res.json({
         message: "Profile updated successfully.",
-        user: { id: user._id.toString(), name: user.name, email: user.email, dept: user.dept },
+        user: { id: user._id.toString(), name: user.name, email: user.email, dept: user.dept, role: user.role },
       });
     } catch (err) {
       console.error("Profile update error:", err);
-      res.status(500).json({ message: "Something went wrong. Please try again." });
+      sendError(res, 500, "INTERNAL_ERROR", "Something went wrong. Please try again.");
     }
   }
 );
@@ -191,17 +218,17 @@ router.delete(
   "/account",
   async (req: Request<{}, ApiResponse, Partial<DeleteAccountBody>>, res: Response<ApiResponse>) => {
     try {
-      const { email, password } = req.body;
+      const { email, password } = req.body ?? {};
 
       if (typeof email !== "string" || !email || typeof password !== "string" || !password) {
-        res.status(400).json({ message: "Please enter your email and password to delete your account." });
+        sendError(res, 400, "VALIDATION_ERROR", "Please enter your email and password to delete your account.");
         return;
       }
 
       const normalizedEmail = email.toLowerCase();
       const user = await User.findOne({ email: normalizedEmail });
       if (!user || !(await Bun.password.verify(password, user.password))) {
-        res.status(401).json({ message: "Invalid email or password." });
+        sendError(res, 401, "UNAUTHORIZED", "Invalid email or password.");
         return;
       }
 
@@ -209,7 +236,7 @@ router.delete(
       res.json({ message: "Your account has been permanently deleted." });
     } catch (err) {
       console.error("Account deletion error:", err);
-      res.status(500).json({ message: "Something went wrong. Please try again." });
+      sendError(res, 500, "INTERNAL_ERROR", "Something went wrong. Please try again.");
     }
   }
 );

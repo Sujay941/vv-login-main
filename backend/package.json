@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "bun --env-file=../.env --watch server.ts",
     "start": "bun --env-file=../.env server.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit false --outDir dist"
   },
   "dependencies": {
     "cors": "^2.8.5",
