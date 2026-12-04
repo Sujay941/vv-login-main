@@ -1,0 +1,16 @@
+{
+  "name": "vv-login",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev:frontend": "npm run dev --workspace vv-login-frontend",
+    "dev:backend": "npm run dev --workspace vv-login-backend",
+    "build:frontend": "npm run build --workspace vv-login-frontend",
+    "typecheck": "npm run typecheck --workspace vv-login-frontend && npm run typecheck --workspace vv-login-backend"
+  }
+}

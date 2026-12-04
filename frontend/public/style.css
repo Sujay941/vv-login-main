@@ -1,0 +1,580 @@
+/* ---------- RCB-inspired account styles ---------- */
+:root {
+  color-scheme: dark;
+  --rcb-red: #e31b3d;
+  --rcb-red-dark: #a50f2d;
+  --rcb-gold: #f5bd4f;
+  --surface: rgba(15, 10, 12, 0.94);
+  --surface-muted: #211719;
+  --text: #f8f2ed;
+  --text-muted: #c3b4b1;
+  --border: rgba(245, 189, 79, 0.28);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 50% 5%, rgba(227, 27, 61, 0.28), transparent 42%),
+    repeating-linear-gradient(90deg, transparent 0 34px, rgba(255, 255, 255, 0.018) 35px 37px),
+    linear-gradient(145deg, #10090b, #270b12 52%, #10090b);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  width: min(100%, 980px);
+  min-height: min(620px, calc(100vh - 48px));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  background: #100b0d;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.55), 0 0 70px rgba(227, 27, 61, 0.12);
+}
+
+.auth-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 580px;
+  padding: clamp(28px, 5vw, 56px);
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(14, 7, 9, 0.94), rgba(14, 7, 9, 0.76) 42%, rgba(14, 7, 9, 0.16)),
+    linear-gradient(0deg, #10090c 0%, transparent 58%),
+    url("rcb-player.png") right 28% center / auto 100% no-repeat,
+    linear-gradient(115deg, #3c0d17, #10090c 70%);
+}
+
+.hero-content {
+  position: relative;
+  max-width: 380px;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+.hero-kicker,
+.eyebrow {
+  display: block;
+  color: var(--rcb-gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.hero-content h2 {
+  margin: 14px 0 12px;
+  color: #fff8f1;
+  font-size: clamp(30px, 4vw, 44px);
+  line-height: 1.04;
+  letter-spacing: 0.025em;
+}
+
+.hero-content p {
+  max-width: 300px;
+  color: #e7d8d6;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  padding: 8px 12px;
+  border: 1px solid rgba(245, 189, 79, 0.55);
+  border-radius: 999px;
+  color: var(--rcb-gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.brand-logo {
+  position: fixed;
+  top: 16px;
+  left: 18px;
+  z-index: 4;
+  width: 74px;
+  height: 74px;
+  padding: 5px;
+  border: 1px solid var(--rcb-gold);
+  border-radius: 50%;
+  background: var(--rcb-red);
+  object-fit: contain;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface);
+  width: 100%;
+  max-width: 380px;
+  padding: 32px 28px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 36px rgba(227, 27, 61, 0.12);
+  text-align: center;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--rcb-red-dark), var(--rcb-red), var(--rcb-gold));
+}
+
+.auth-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: auto;
+  max-width: none;
+  padding: clamp(34px, 5vw, 64px);
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(145deg, rgba(24, 15, 18, 0.98), rgba(13, 10, 12, 0.99));
+  box-shadow: none;
+  text-align: left;
+}
+
+.auth-card::before {
+  display: none;
+}
+
+.auth-heading {
+  margin-bottom: 22px;
+}
+
+.auth-heading h1 {
+  margin: 8px 0;
+  font-size: clamp(30px, 3.5vw, 38px);
+  letter-spacing: 0.04em;
+}
+
+.auth-heading p {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+h1 {
+  color: var(--rcb-gold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.tabs {
+  display: flex;
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba(245, 189, 79, 0.22);
+}
+
+.tab {
+  flex: 1;
+  padding: 12px 10px;
+  background: none;
+  border: none;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.tab.active {
+  color: var(--rcb-gold);
+  border-bottom: 3px solid var(--rcb-red);
+  font-weight: bold;
+}
+
+form {
+  text-align: left;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  margin: 12px 0 4px;
+  color: #e6d9d4;
+}
+
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid #52383e;
+  border-radius: 10px;
+  background: #1b1114;
+  color: var(--text);
+  font-size: 15px;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--rcb-gold);
+  box-shadow: 0 0 0 3px rgba(245, 189, 79, 0.14);
+}
+
+input::placeholder {
+  color: #8f7e7b;
+}
+
+.btn {
+  width: 100%;
+  margin-top: 20px;
+  min-height: 50px;
+  padding: 13px 16px;
+  background: linear-gradient(120deg, var(--rcb-red-dark), var(--rcb-red));
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.btn:hover {
+  background: linear-gradient(120deg, #c91536, #f02d4d);
+  transform: translateY(-1px);
+}
+
+.btn-danger {
+  background: #8f162d;
+}
+
+.btn-danger:hover {
+  background: #b21c38;
+}
+
+.btn:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.delete-dialog {
+  width: min(100% - 32px, 380px);
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #160e10;
+  color: var(--text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.delete-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.delete-dialog h2 {
+  color: #ff6b78;
+  margin-bottom: 12px;
+}
+
+.delete-dialog p {
+  margin-bottom: 12px;
+}
+
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.dialog-actions .btn {
+  margin-top: 8px;
+}
+
+.btn-secondary {
+  background: #514448;
+}
+
+.btn-secondary:hover {
+  background: #68575d;
+}
+
+.hidden {
+  display: none;
+}
+
+#message {
+  margin-top: 16px;
+  font-size: 14px;
+  min-height: 20px;
+}
+
+.auth-card #message {
+  margin-top: 14px;
+  line-height: 1.45;
+}
+
+.auth-note {
+  margin-top: 22px;
+  color: #8f7e7b;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.tab:focus-visible,
+.btn:focus-visible,
+.profile-button:focus-visible,
+.profile-menu-item:focus-visible {
+  outline: 2px solid var(--rcb-gold);
+  outline-offset: 3px;
+}
+
+.success {
+  color: #6ee7a1;
+}
+
+.error {
+  color: #ff7b86;
+}
+
+.welcome {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.card > p:not(.welcome) {
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.card > p strong {
+  color: var(--rcb-gold);
+}
+
+.profile-menu-container {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 5;
+}
+
+.profile-button,
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--rcb-red);
+  color: #fff;
+  font-weight: 700;
+}
+
+.profile-button {
+  width: 42px;
+  height: 42px;
+  cursor: pointer;
+  font-size: 18px;
+  box-shadow: 0 0 0 3px rgba(245, 189, 79, 0.5);
+}
+
+.profile-button:hover {
+  background: var(--rcb-red-dark);
+}
+
+.profile-menu {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: min(320px, calc(100vw - 24px));
+  overflow: hidden;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #180f12;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+  text-align: left;
+}
+
+.profile-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 8px 18px;
+  overflow-wrap: anywhere;
+}
+
+.profile-avatar {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  font-size: 22px;
+}
+
+.profile-summary strong {
+  color: var(--text);
+  font-size: 18px;
+}
+
+.profile-summary span {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.profile-menu-item {
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.profile-menu-item:hover {
+  background: var(--surface-muted);
+}
+
+.account-dialog {
+  width: min(100% - 32px, 380px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #160e10;
+  color: var(--text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.dashboard-page {
+  width: min(100%, 520px);
+}
+
+.dashboard-card {
+  max-width: none;
+  padding: clamp(32px, 6vw, 56px);
+  text-align: left;
+}
+
+.dashboard-card h1 {
+  margin: 10px 0 22px;
+}
+
+.dashboard-card .welcome {
+  color: var(--text);
+}
+
+.dashboard-card > p {
+  margin-top: 10px;
+}
+
+.dashboard-card .btn {
+  margin-top: 28px;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(7, 5, 6, 0.78);
+  backdrop-filter: blur(6px);
+}
+
+.account-dialog {
+  max-height: calc(100vh - 32px);
+}
+
+.account-dialog form {
+  text-align: left;
+}
+
+.account-dialog h2 {
+  color: var(--rcb-gold);
+  margin-bottom: 12px;
+}
+
+.account-dialog p {
+  margin-bottom: 12px;
+}
+
+#deleteTitle {
+  color: #ff6b78;
+}
+
+@media (max-width: 700px) {
+  body {
+    align-items: flex-start;
+    padding: 100px 16px 24px;
+  }
+
+  .auth-layout {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    border-radius: 22px;
+  }
+
+  .brand-logo {
+    top: 14px;
+    left: 16px;
+    width: 64px;
+    height: 64px;
+  }
+
+  .auth-hero {
+    min-height: 260px;
+    padding: 28px;
+    background-position: center, center, right 18% center, center;
+  }
+
+  .hero-content h2 {
+    font-size: 32px;
+  }
+
+  .auth-card {
+    padding: 34px 28px 26px;
+    border-radius: 0 0 22px 22px;
+  }
+
+  .card {
+    padding: 30px 22px 24px;
+  }
+
+  .auth-card.card {
+    padding: 34px 28px 26px;
+  }
+
+  .dialog-actions {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+
+  .dashboard-page {
+    margin-top: 32px;
+  }
+}
+
+@media (max-width: 380px) {
+  .auth-card.card {
+    padding: 30px 20px 24px;
+  }
+
+  .auth-hero {
+    min-height: 230px;
+  }
+}
