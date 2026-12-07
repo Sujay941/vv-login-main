@@ -14,11 +14,21 @@ let previewUrl;
 function showFile(file, isIllustration = false) {
   if (!file) return;
   const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-  if (!allowedTypes.includes(file.type)) {
+  const allowedExtensions = ["jpg", "jpeg", "png", "webp"];
+  const extension = file.name.split(".").pop().toLowerCase();
+  if (!allowedExtensions.includes(extension) || (file.type && !allowedTypes.includes(file.type))) {
+    input.value = "";
+    if (illustrativeSample) illustrativeSample.value = "false";
+    submitButton.disabled = true;
+    fileName.textContent = "No photo selected";
     showUploadError("Choose a JPG, PNG, or WebP image.");
     return;
   }
   if (file.size > 8 * 1024 * 1024) {
+    input.value = "";
+    if (illustrativeSample) illustrativeSample.value = "false";
+    submitButton.disabled = true;
+    fileName.textContent = "No photo selected";
     showUploadError("Choose an image that is 8 MB or smaller.");
     return;
   }
@@ -69,7 +79,6 @@ sampleButton.addEventListener("click", async (event) => {
     transfer.items.add(sample);
     input.files = transfer.files;
     showFile(sample, true);
-    URL.revokeObjectURL(imageUrl);
   } catch (error) {
     console.error("Illustrative sample conversion failed", error);
     showUploadError("Sample could not be loaded. Choose an image file instead.");

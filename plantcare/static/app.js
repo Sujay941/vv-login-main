@@ -9,20 +9,36 @@ function showStatus(element, message, isError = false) {
 }
 
 function readStoredJson(key, fallback, statusElement) {
-  const raw = localStorage.getItem(key);
+  let raw;
+  try {
+    raw = localStorage.getItem(key);
+  } catch {
+    showStatus(statusElement, "This browser's storage is unavailable. Enable site storage and try again.", true);
+    return null;
+  }
   if (!raw) return fallback;
   try {
     return JSON.parse(raw);
   } catch {
     showStatus(statusElement, "Saved browser data could not be read. Clear this site's storage and try again.", true);
-    return fallback;
+    return null;
   }
 }
 
 function currentSession() {
-  const session = readStoredJson(SESSION_KEY, null, document.querySelector("#auth-status"));
+  const session = readStoredJson(SESSION_KEY, null, document.querySelector("#auth-status, #header-status"));
   if (!session || typeof session.id !== "string" || typeof session.name !== "string") return null;
   return session;
+}
+
+function persistSession(session, statusElement) {
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    return true;
+  } catch {
+    showStatus(statusElement, "Could not save your demo session. Check this browser's storage settings.", true);
+    return false;
+  }
 }
 
 function historyKey(session) {
@@ -31,13 +47,23 @@ function historyKey(session) {
 
 function redirectAfterSignIn() {
   const next = new URLSearchParams(window.location.search).get("next");
-  window.location.assign(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+  let destination = "/";
+  if (next) {
+    try {
+      const url = new URL(next, window.location.origin);
+      if (url.origin === window.location.origin) destination = `${url.pathname}${url.search}${url.hash}`;
+    } catch {
+      destination = "/";
+    }
+  }
+  window.location.assign(destination);
 }
 
 function installHeader(session) {
   const signinLink = document.querySelector("#signin-link");
   const signoutButton = document.querySelector("#signout-button");
   const name = document.querySelector("#signed-in-name");
+  const status = document.querySelector("#header-status");
   const homeStart = document.querySelector("#home-start");
 
   if (session) {
@@ -54,8 +80,12 @@ function installHeader(session) {
   }
 
   signoutButton?.addEventListener("click", () => {
-    localStorage.removeItem(SESSION_KEY);
-    window.location.assign("/");
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.assign("/");
+    } catch {
+      showStatus(status, "Could not sign out. Check this browser's storage settings.", true);
+    }
   });
 }
 
@@ -108,6 +138,7 @@ function installSignIn() {
     const email = String(form.get("email")).trim().toLowerCase();
     const password = String(form.get("password"));
     const accounts = readStoredJson(ACCOUNTS_KEY, [], status);
+    if (!Array.isArray(accounts)) return;
     const account = Array.isArray(accounts) ? accounts.find((item) => item.email === email) : null;
     if (!account) {
       showStatus(status, "We couldn't find an account with that email in this browser.", true);
@@ -119,7 +150,7 @@ function installSignIn() {
         showStatus(status, "That password doesn't match this browser account.", true);
         return;
       }
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ id: account.id, name: account.name, role: account.role }));
+      if (!persistSession({ id: account.id, name: account.name, role: account.role }, status)) return;
       redirectAfterSignIn();
     } catch (error) {
       showStatus(status, error instanceof Error ? error.message : "Could not sign in. Try again.", true);
@@ -140,7 +171,7 @@ function installSignIn() {
     }
     try {
       const accounts = readStoredJson(ACCOUNTS_KEY, [], status);
-      if (!Array.isArray(accounts)) throw new Error("Saved browser accounts have an invalid format.");
+      if (!Array.isArray(accounts)) return;
       if (accounts.some((account) => account.email === email)) {
         showStatus(status, "An account with that email already exists in this browser.", true);
         return;
@@ -155,7 +186,7 @@ function installSignIn() {
         passwordHash: await hashPassword(password, salt),
       };
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify([...accounts, account]));
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ id: account.id, name: account.name, role: account.role }));
+      if (!persistSession({ id: account.id, name: account.name, role: account.role }, status)) return;
       redirectAfterSignIn();
     } catch (error) {
       showStatus(status, error instanceof Error ? error.message : "Could not create an account. Try again.", true);
@@ -163,16 +194,16 @@ function installSignIn() {
   });
 
   document.querySelector("#demo-login")?.addEventListener("click", () => {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({
+    if (!persistSession({
       id: "demo-agronomist",
       name: "Demo Agronomist",
       role: "Agronomist",
-    }));
+    }, status)) return;
     redirectAfterSignIn();
   });
 
   document.querySelector("#guest-login")?.addEventListener("click", () => {
-    localStorage.setItem(SESSION_KEY, JSON.stringify({ id: "guest", name: "Guest", guest: true }));
+    if (!persistSession({ id: "guest", name: "Guest", guest: true }, status)) return;
     redirectAfterSignIn();
   });
 }
@@ -188,6 +219,10 @@ function installHistory(session) {
     list.replaceChildren();
     if (!Array.isArray(entries)) {
       showStatus(status, "Saved history has an invalid format. Clear this browser's PlantCare history and try again.", true);
+      return;
+    }
+    if (entries.some((entry) => !entry || !/^[a-f0-9]{32}$/i.test(entry.id) || typeof entry.diagnosis !== "string")) {
+      showStatus(status, "Saved history contains an invalid entry. Clear this browser's PlantCare history and try again.", true);
       return;
     }
     if (!entries.length) {
@@ -209,13 +244,24 @@ function installHistory(session) {
       const row = template.content.firstElementChild.cloneNode(true);
       row.dataset.scanId = entry.id;
       const image = row.querySelector("img");
-      if (entry.imageUrl) image.src = entry.imageUrl;
+      image.src = "/static/sample-leaf.svg";
+      if (typeof entry.imageUrl === "string") {
+        try {
+          const imageUrl = new URL(entry.imageUrl, window.location.origin);
+          if (imageUrl.origin === window.location.origin && /^\/(?:uploads|static)\//.test(imageUrl.pathname)) {
+            image.src = imageUrl.pathname;
+          }
+        } catch {
+          showStatus(status, "A saved image reference is invalid; the sample image is shown instead.", true);
+        }
+      }
       image.alt = `Leaf photo for ${entry.diagnosis}`;
-      row.querySelector(".history-date").textContent = new Date(entry.createdAt).toLocaleString();
+      const createdAt = new Date(entry.createdAt);
+      row.querySelector(".history-date").textContent = Number.isNaN(createdAt.valueOf()) ? "Date unavailable" : createdAt.toLocaleString();
       row.querySelector("h2").textContent = entry.diagnosis;
       row.querySelector(".history-details p").textContent = entry.risk;
       const open = row.querySelector(".history-open");
-      open.href = entry.resultUrl;
+      open.href = `/result/${encodeURIComponent(entry.id)}`;
       row.querySelector(".history-delete").addEventListener("click", () => {
         const remaining = entries.filter((item) => item.id !== entry.id);
         try {

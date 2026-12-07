@@ -21,6 +21,7 @@
       </nav>
       <div class="top-actions">
         <span class="signed-in-name" id="signed-in-name" hidden></span>
+        <span class="header-status" id="header-status" role="status" aria-live="polite"></span>
         <a class="top-action new-diagnosis" href="{{ url_for('upload') }}" data-auth-link>New diagnosis</a>
         <a class="top-action" href="{{ url_for('signin') }}" id="signin-link">Sign in</a>
         <button class="top-action signout-button" id="signout-button" type="button" hidden>Sign out</button>

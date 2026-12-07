@@ -23,6 +23,17 @@ class PlantCareRoutesTest(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 self.assertIn(b"PlantCareAI", response.data)
 
+    def test_signin_and_history_controls_render(self):
+        signin = self.client.get("/signin")
+        self.assertIn(b"Create account", signin.data)
+        self.assertIn(b"Demo agronomist login", signin.data)
+        self.assertIn(b"Continue as guest", signin.data)
+        self.assertIn(b'minlength="8"', signin.data)
+
+        history = self.client.get("/history")
+        self.assertIn(b'class="history-open"', history.data)
+        self.assertIn(b'class="history-delete"', history.data)
+
     def test_health_reports_demo_and_missing_database(self):
         response = self.client.get("/health")
         self.assertEqual(response.status_code, 200)
