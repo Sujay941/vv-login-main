@@ -7,7 +7,7 @@ import { sendError } from "./shared/errors";
 import type { ApiResponse } from "./shared/types";
 
 const app = express();
-const port = Number(process.env.BACKEND_PORT) || 3001;
+const port = Number(process.env.BACKEND_PORT) || 3000;
 const allowedOrigins = new Set(
   (process.env.FRONTEND_ORIGIN || "http://localhost:5173,http://127.0.0.1:5173")
     .split(",")
