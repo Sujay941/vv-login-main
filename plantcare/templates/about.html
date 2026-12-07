@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="page-wrap about-page">
+  <div class="about-lead"><h1>About PlantCare AI</h1></div>
+  <div class="about-body">
+    <div class="about-rule"></div>
+    <div><p>PlantCare AI is a CSE mini project that detects plant diseases from leaf images and recommends treatment and prevention steps.</p><h2>Built with</h2><p>Python, TensorFlow/Keras (MobileNetV2 transfer learning), Flask, SQLite, OpenCV/Pillow, HTML, CSS and JavaScript. Training data: the PlantVillage dataset.</p><h2>Limits</h2><p>PlantVillage photos are taken against plain backgrounds, so accuracy on field photos is lower. Low-confidence results are flagged as uncertain rather than guessed.</p><h2>Team</h2><p>Add your team members and roles here.</p></div>
+  </div>
+  <div class="about-bottom"><span>MODEL STATUS</span><strong><span class="status-pip status-pip-warn"></span> Demo only — training and validation required</strong></div>
+</div>
+{% endblock %}

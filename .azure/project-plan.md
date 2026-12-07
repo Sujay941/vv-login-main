@@ -1,212 +1,85 @@
-# Project Plan
+# PlantCareAI Project Plan
 
-**Status**: In Progress
+**Status**: Planning
 **Created**: 2026-12-04
-**Mode**: AUGMENT
+**Mode**: Replace existing student-verification plan
 
 ---
 
 ## 1. Project Overview
 
-**Goal**: Build a polished, accessible student verification portal that lets applicants submit and track verification requests, lets authorized reviewers inspect and update applications, and preserves existing account sign-in and profile behavior.
+**Goal**: Build a Flask website that helps users submit plant-leaf images, view a disease assessment and practical care guidance, and browse a disease library and project information.
 
-**App Type**: SPA + API
+**Pages**: Home (leaf illustration and how it works), image upload with preview, assessment results, disease library, and About.
 
-**API Login**: Yes
+**Backend**: Flask (Python)
+**Persistence**: MongoDB
+**Model**: A trained image-classification model; training framework, supported classes, and deployment format are to be confirmed during implementation.
 
-**Mode**: AUGMENT
-
-**Deployment Plan**: No deployment plan found
-
----
-
-## 2. Backend - Express
-
-> One stack section per service: the existing Express API will be preserved and extended with verification application workflows.
-
-| Component | Technology |
-|-----------|-----------|
-| **Language** | TypeScript |
-| **Runtime** | Bun |
-| **Framework** | Express (existing custom framework) |
-| **Package Manager** | npm |
-| **Test Runner** | bun:test |
-| **Mocking Library** | bun:test.mock |
-| **Test Command** | npm test |
-| **Orchestration** | docker-compose |
-
-> The API remains the repository's custom Express server rather than Azure Functions. Authentication is role-aware: students can create and track their own applications, and authorized reviewers can list and update submissions.
+> Workspace status: the checked-out source currently contains a React/Vite frontend and Express/TypeScript backend for student verification. It does not currently implement the Flask PlantCareAI application or establish that a trained plant-disease model is available. This plan describes the requested target, not verified existing behavior.
 
 ---
 
-## 3. Frontend - Web App
+## 2. Demo and Model Integrity
 
-| Component | Technology |
-|-----------|-----------|
-| **Language** | TypeScript |
-| **Framework** | React + Vite |
-| **Package Manager** | npm |
-| **Test Runner** | vitest |
-| **Mocking Library** | vi.mock |
-| **Test Command** | npm test |
+`PlantCareAI_demo.mp4` is a walkthrough of the website's pages and interactions. Its displayed **Tomato Early Blight, 94.2%** result is fixed/simulated, and the sample leaf is a generated drawing. The video is not evidence that a trained model exists, that the prediction is correct, or that the system achieves 94.2% accuracy.
 
----
+Until a trained model is integrated, any placeholder assessment must be clearly labeled as simulated in the interface and must not be presented as a real diagnosis or model confidence.
 
-## 4. Services Required
+For a genuine model demo:
 
-| Azure Service | Role in App | Environment Variable | Default Value (Local) | Classification |
-|---------------|-------------|---------------------|----------------------|----------------|
-| MongoDB | Persistent storage for users, verification applications, documents metadata, and status history | MONGODB_URI | mongodb://localhost:27017/vv-verification | Essential |
+- Train and evaluate the model using a documented dataset and held-out test data.
+- Test with real PlantVillage leaf images and a separate set of real photos taken outside the dataset; report these results separately.
+- Record the running application using Xbox Game Bar (`Win + G`) or OBS Studio, and do not imply that dataset results guarantee performance on field photos.
+- Report dataset composition, class coverage, evaluation method, and limitations alongside any accuracy metrics.
 
 ---
 
-## 5. Prerequisites
+## 3. Data and Persistence
 
-### Run
+MongoDB is the application's persistence layer. Store assessment records and the metadata needed to review them, such as image reference, predicted class, model confidence (only when produced by the real model), model version, and creation time. Store uploaded image binaries in MongoDB GridFS and reference their file IDs from assessment records. Store disease-library content in MongoDB only if it is intended to be managed dynamically; otherwise it may remain application data. Any local temporary storage used while MongoDB is unavailable is non-persistent demo fallback, not the source of truth.
 
-| Tool | Service(s) | Installed | Version |
-|------|------------|-----------|---------|
-| Node.js | frontend, backend | ✅ | v26.13.1 |
-| npm | frontend, backend | ✅ | 11.20.0 |
-| Bun | backend | ✅ | 1.4.5 |
-| MongoDB Atlas or MongoDB local instance | backend | ❓ | MongoDB connection and instance version could not be confirmed |
-
-> All ❓ tools and services should be double-checked before running or deploying the project.
-
-### Debug
-
-| Tool | Service(s) | Installed | Version |
-|------|------------|-----------|---------|
-| Chrome | frontend | ✅ | Detected at C:\Program Files\Google\Chrome\Application\chrome.exe |
-| Docker Compose | backend | ❓ | Docker Compose could not be confirmed |
+Use a `MONGODB_URI` environment variable. Keep credentials out of source control, validate database connectivity at startup or through a health endpoint, and define behavior for unavailable storage.
 
 ---
 
-## 6. Design System & UI
+## 4. Core User Flows
 
-**Component Library**: Fluent UI v9
-
-**Style Direction**: A trustworthy, modern student-services portal with a calm academic palette, clear verification progress, readable dense information, strong form focus states, and restrained elevation.
-
-**Typography**: Segoe UI Variable, Segoe UI, system-ui
-
-### Color Palette
-
-| Token | Hex | Usage |
-|-------|-----|-------|
-| `primary` | `#1F4E79` | Primary actions, active navigation, verification steps |
-| `accent` | `#2A9D8F` | Positive highlights, approved states, progress accents |
-| `surface` | `#F4F7FB` | Application page and section backgrounds |
-| `text` | `#172033` | Headings, labels, and primary content |
-| `muted` | `#64748B` | Helper text, timestamps, and secondary metadata |
-| `border` | `#D7E0EA` | Form fields, cards, tables, and dividers |
-
-### Pages
-
-| Page | Route | Purpose | Layout |
-|------|-------|---------|--------|
-| Sign In | `/` | Authenticate students or reviewers and create an account | split(a|b) + form |
-| Verification Dashboard | `/dashboard` | Show application status, recent updates, and next required actions | header, nav, main, card-list, table |
-| New Application | `/applications/new` | Capture student identity and verification details | header, nav, form, action-bar |
-| Application Detail | `/applications/:id` | Review one student's submitted information and status history | header, nav, two-column(a+b), action-bar, tabs |
-| Review Queue | `/review` | Let authorized reviewers prioritize and update pending applications | header, nav, table, actions |
-
-### Sample Content
-
-Sign In — account:
-| Full Name | Email | Department | Role |
-|-----------|-------|------------|------|
-| Maya Nair | maya.nair@university.edu | Computer Science | Student |
-| Dr. Arun Iyer | arun.iyer@university.edu | Student Affairs | Reviewer |
-
-Verification Dashboard — application:
-| Student | Application | Submitted | Status | Next Action |
-|---------|-------------|-----------|--------|-------------|
-| Maya Nair | Undergraduate identity verification | 2026-11-28 | Under Review | Upload enrollment letter |
-| Maya Nair | Address verification | 2026-11-19 | Approved | No action needed |
-
-New Application — field:
-| Field | Default |
-|-------|---------|
-| Full name | Maya Nair |
-| University email | maya.nair@university.edu |
-| Department | Computer Science |
-| Student ID | STU-2026-1042 |
-| Verification type | Identity and enrollment |
-
-Application Detail — application:
-| Record | Value |
-|--------|-------|
-| Applicant | Maya Nair |
-| Application ID | VER-2026-1042 |
-| Submitted | November 28, 2026 |
-| Status | Under Review |
-| Reviewer | Dr. Arun Iyer |
-| Required update | Enrollment letter |
-
-Review Queue — application:
-| Applicant | Student ID | Type | Submitted | Status |
-|----------|------------|------|-----------|--------|
-| Maya Nair | STU-2026-1042 | Enrollment | 2026-11-28 | Needs documents |
-| Liam Chen | STU-2026-0871 | Identity | 2026-11-27 | Under Review |
-| Sofia Patel | STU-2026-0918 | Address | 2026-11-26 | Ready for approval |
-| Noah Williams | STU-2026-1123 | Enrollment | 2026-11-25 | Approved |
+1. A visitor learns how the tool works from the home page.
+2. The visitor selects a leaf image and sees a preview before submitting it.
+3. The application returns either a real model assessment or an unmistakably labeled demo placeholder. The result view explains symptoms, treatment, prevention, and other possible diseases without presenting those suggestions as certainty.
+4. The visitor browses the disease library and About page.
+5. Assessment data is persisted in MongoDB according to the agreed image-retention policy.
 
 ---
 
-## 7. Project Structure
+## 5. Requirements and Acceptance Criteria
 
-```
-project-root/
-├── .azure/
-│   └── project-plan.md
-├── .env.example
-├── package.json
-├── frontend/
-│   ├── package.json
-│   ├── vite.config.ts
-│   └── src/
-│       ├── api/
-│       │   └── client.ts
-│       ├── components/
-│       ├── pages/
-│       │   ├── SignIn.tsx
-│       │   ├── VerificationDashboard.tsx
-│       │   ├── NewApplication.tsx
-│       │   ├── ApplicationDetail.tsx
-│       │   └── ReviewQueue.tsx
-│       └── hooks/
-└── backend/
-    ├── package.json
-    ├── server.ts
-    ├── routes/
-    ├── models/
-    ├── services/
-    ├── middleware/
-    └── tests/
-```
+- Upload accepts supported image formats, enforces size limits, and handles invalid or unreadable files with a useful error.
+- The upload page displays the selected image preview and supports replacing it before submission.
+- Real predictions come only from the integrated trained model. The fixed Tomato Early Blight response is never represented as a model prediction.
+- Result content distinguishes model output from informational care guidance and communicates uncertainty and limitations.
+- MongoDB persistence records assessment metadata; credentials and uploaded files are handled according to the approved security and retention design.
+- Home, upload, result, disease-library, and About pages work on desktop and mobile.
+- Evaluation reports distinguish held-out dataset testing from tests on photos outside the training dataset. No accuracy claim is based on the simulated walkthrough.
 
 ---
 
-## 8. Route Definitions
+## 6. Open Decisions
 
-| # | Method | Path | Description | Request Body | Response Body | Status Codes |
-|---|--------|------|-------------|--------------|---------------|--------------|
-| 1 | GET | `/api/health` | Health check | — | `{ status, services }` | 200, 503 |
-| 2 | POST | `/api/signup` | Create a student or reviewer account | `{ name, email, department, password, role? }` | `{ message, user }` | 201, 400, 409, 500 |
-| 3 | POST | `/api/login` | Authenticate a user | `{ email, password }` | `{ message, user }` | 200, 400, 401, 500 |
-| 4 | PATCH | `/api/account` | Update the signed-in user's profile | `{ currentEmail, name, email, department, currentPassword, newPassword?, confirmPassword? }` | `{ message, user }` | 200, 400, 401, 409, 500 |
-| 5 | DELETE | `/api/account` | Delete the signed-in user's account | `{ email, password }` | `{ message }` | 200, 400, 401, 500 |
-| 6 | GET | `/api/applications` | List applications visible to the signed-in role | — | `{ applications }` | 200, 401, 403, 500 |
-| 7 | POST | `/api/applications` | Submit a student verification application | `{ type, studentId, fullName, universityEmail, department }` | `{ application }` | 201, 400, 401, 422, 500 |
-| 8 | GET | `/api/applications/:id` | Retrieve one visible application and status history | — | `{ application, history }` | 200, 401, 403, 404, 500 |
-| 9 | PATCH | `/api/applications/:id/status` | Reviewer updates verification status and notes | `{ status, note }` | `{ application, history }` | 200, 400, 401, 403, 404, 409, 500 |
+- Confirm whether this repository is to be migrated from the existing React/Express student portal or whether PlantCareAI belongs in a separate project.
+- Select the model architecture, training framework, supported plant/disease classes, dataset version, and inference runtime.
+- Decide whether uploaded images are stored in MongoDB, object storage, or transiently, and establish consent and retention rules.
+- Confirm whether disease-library entries are static application content or MongoDB-managed records.
+- Define model evaluation thresholds and the format for publishing real-world test results.
 
 ---
 
-## 9. Next Steps
+## 7. Implementation Sequence
 
-1. Run **azure-project-scaffold** to execute this plan
-2. Run **azure-project-integrate** to wire the frontend to live data, smoke-test the backend, and create MongoDB migrations or seed documents
-3. Run **azure-debug-plan** → **azure-debug-generate** for Docker emulators and VS Code debugging
-4. Run the **azure-deploy** agent when ready; it uses **azure-app-onboard** for architecture, cost estimation, IaC generation, provisioning, and health verification
+1. Resolve the repository/project mismatch and confirm the target architecture.
+2. Implement the Flask application pages and secure image-upload flow.
+3. Define MongoDB collections and assessment persistence.
+4. Train, evaluate, and integrate the model; keep placeholder behavior explicitly labeled until this is complete.
+5. Test upload errors, persistence, model behavior, and responsive page flows.
+6. Produce a new screen recording from the running app and publish only metrics supported by documented evaluation.

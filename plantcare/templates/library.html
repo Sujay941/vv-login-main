@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Disease library{% endblock %}
+{% block content %}
+<div class="page-wrap library-page">
+  <div class="page-intro library-intro"><h1>Disease library</h1></div>
+  <div class="library-table" role="table" aria-label="Plant disease reference">
+    <div class="library-table-head" role="row"><span>Plant</span><span>Condition</span><span>Symptoms</span><span>Prevention</span></div>
+    {% for disease in diseases %}
+      {% if loop.index <= 8 %}
+      <div class="library-table-row" role="row"><strong>{{ disease.host }}</strong><strong>{{ disease.name }}</strong><span>{{ disease.symptoms }}</span><span>{{ disease.prevention }}</span></div>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="library-footnote"><span class="status-pip"></span><p>Plant symptoms vary by cultivar and conditions. When in doubt, seek advice from a qualified local source.</p></div>
+</div>
+{% endblock %}

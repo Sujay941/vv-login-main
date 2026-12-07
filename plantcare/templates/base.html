@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#183c33">
+    <title>{% block title %}PlantCareAI{% endblock %} | PlantCareAI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <header class="topbar screenshot-header">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="PlantCare AI home">PlantCare AI</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="{% if current_path == '/' %}is-active{% endif %}" href="{{ url_for('home') }}">Home</a>
+        <a class="{% if current_path.startswith('/upload') or current_path.startswith('/result') %}is-active{% endif %}" href="{{ url_for('upload') }}">Check a leaf</a>
+        <a class="{% if current_path == '/library' %}is-active{% endif %}" href="{{ url_for('library') }}">Disease library</a>
+        <a class="{% if current_path == '/about' %}is-active{% endif %}" href="{{ url_for('about') }}">About</a>
+      </nav>
+    </header>
+    <main id="main-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" role="status">
+            {% for category, message in messages %}
+              <p class="flash flash-{{ category }}">{{ message }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer screenshot-footer">
+      <span>PlantCare AI is a learning project. Predictions can be wrong; confirm with a local agricultural extension officer before applying any pesticide.</span>
+    </footer>
+    <footer class="footer-nav screenshot-footer-nav">
+      <a class="brand" href="{{ url_for('home') }}">PlantCare AI</a>
+      <nav class="main-nav" aria-label="Footer navigation">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('upload') }}">Check a leaf</a>
+        <a href="{{ url_for('library') }}">Disease library</a>
+        <a href="{{ url_for('about') }}">About</a>
+      </nav>
+    </footer>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

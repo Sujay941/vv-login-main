@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrative tomato leaf</title>
+  <desc id="desc">A graphic drawing of a green compound leaf on a pale background. It is not a photograph.</desc>
+  <rect width="640" height="480" rx="8" fill="#e9eedb"/>
+  <path d="M316 409C322 329 325 255 319 150" fill="none" stroke="#386b49" stroke-linecap="round" stroke-width="9"/>
+  <g fill="#76a95a" stroke="#426e44" stroke-linejoin="round" stroke-width="4">
+    <path d="M318 346c-58-46-133-41-171-8 39 48 104 70 171 8Z"/>
+    <path d="M321 336c69-49 140-39 177-3-45 47-105 68-177 3Z"/>
+    <path d="M318 273c-76-27-134-76-148-127 69-2 137 36 154 112Z"/>
+    <path d="M320 261c69-43 113-102 111-154-62 16-117 66-121 139Z"/>
+    <path d="M319 180c-47-21-83-60-87-98 45 4 83 32 91 83Z"/>
+    <path d="M322 170c46-25 72-66 67-103-37 12-68 43-71 87Z"/>
+    <path d="M320 370c-23-50-67-82-107-79 14 48 52 83 107 79Z"/>
+    <path d="M322 365c31-47 77-69 114-57-22 43-62 72-114 57Z"/>
+  </g>
+  <g fill="none" stroke="#c2d69a" stroke-linecap="round" stroke-width="3">
+    <path d="m319 349-136-7m139-8 149 14m-148-92-127-97m127 87 100-121m-102 54-71-79m73 73 51-89m-48 233-77-46m76 48 75-43"/>
+  </g>
+  <text x="30" y="445" fill="#426e44" font-family="Arial,sans-serif" font-size="14" letter-spacing="2">ILLUSTRATIVE SAMPLE · NOT A PHOTO</text>
+</svg>

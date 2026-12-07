@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div class="page-wrap home-page screenshot-home">
+  <section class="home-feature" aria-labelledby="home-title">
+    <div class="feature-copy">
+      <h1 id="home-title">See what is wrong<br>with a leaf before it<br>spreads.</h1>
+      <p class="feature-description">Upload a photo of a tomato, potato or pepper leaf. PlantCare AI names the disease, shows how severe it is, and lets what to do next.</p>
+      <a class="button button-lime" href="{{ url_for('upload') }}">Check a leaf</a>
+    </div>
+    <div class="feature-image screenshot-leaf" role="img" aria-label="Illustration of a leaf with an early blight spot">
+      <img src="{{ url_for('static', filename='sample-leaf.svg') }}" alt="Leaf illustration with an early blight spot">
+      <span>Early blight</span>
+    </div>
+  </section>
+
+  <section class="how-section" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol>
+      <li>Upload a clear photo of one leaf.</li>
+      <li>The model scans it. A MobileNetV2 network trained on PlantVillage images predicts the disease.</li>
+      <li>Get guidance. Symptoms, treatment and prevention appear with the confidence score.</li>
+    </ol>
+  </section>
+
+  <section class="recent-section supported-crops" aria-labelledby="recent-title">
+    <h2 id="recent-title">Supported crops</h2>
+    <p>Tomato, potato and pepper. See every disease we can recognise in the <a href="{{ url_for('library') }}">disease library</a></p>
+  </section>
+
+</div>
+{% endblock %}

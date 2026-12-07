@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Assessment result{% endblock %}
+{% block content %}
+<div class="page-wrap result-page">
+  <div class="result-topline"><a class="back-link" href="{{ url_for('upload') }}"><span aria-hidden="true">&#8592;</span> New scan</a><span class="result-id">ASSESSMENT / {{ scan._id[:8] }}</span></div>
+  <div class="demo-warning" role="note">
+    <span class="warning-symbol" aria-hidden="true">!</span>
+    <div><strong>Simulated result — not a real model prediction</strong><p>The disease label and 94.2% figure below are fixed demo content. The percentage is not model confidence or an accuracy claim.</p></div>
+  </div>
+  {% if not scan.saved_to_mongo %}
+    <p class="storage-warning">This assessment was not saved to MongoDB. Check the database connection and try again.</p>
+  {% endif %}
+  {% if scan.illustrative_sample %}
+    <p class="storage-warning sample-warning">The uploaded leaf is a generated illustration, not a real plant photo.</p>
+  {% endif %}
+  <section class="result-overview" aria-labelledby="result-title">
+    <div class="result-photo"><img src="{{ url_for('uploaded_image', filename=scan.image_filename) }}" alt="Uploaded leaf image: {{ scan.original_filename }}"><span>{{ scan.original_filename }}</span></div>
+    <div class="result-summary">
+      <p class="eyebrow">Demo assessment <span class="eyebrow-rule"></span>{{ scan.created_at.strftime('%b %d, %Y') if scan.created_at else '' }}</p>
+      <h1 id="result-title">{{ disease.name }}</h1>
+      <p class="host-label">{{ disease.host }} <span aria-hidden="true">/</span> {{ disease.summary }}</p>
+      <div class="demo-score"><strong>94.2%</strong><span>simulated display value<br><b>not model confidence</b></span></div>
+      <p class="result-note">This fixed example is shown to demonstrate the result layout. It was not inferred from the uploaded image.</p>
+    </div>
+  </section>
+  <section class="guidance-section" aria-labelledby="guidance-title">
+    <div class="section-heading"><div><p class="eyebrow">Use as a reference</p><h2 id="guidance-title">What to look for</h2></div><p>Symptoms can overlap. Compare the whole plant and its growing conditions.</p></div>
+    <div class="guidance-grid">
+      <article class="guidance-item"><span class="guidance-index">01 / SYMPTOMS</span><h3>Signs to inspect</h3><p>{{ disease.symptoms }}</p></article>
+      <article class="guidance-item"><span class="guidance-index">02 / TREATMENT</span><h3>Care options</h3><p>{{ disease.treatment }}</p></article>
+      <article class="guidance-item"><span class="guidance-index">03 / PREVENTION</span><h3>Reduce risk</h3><p>{{ disease.prevention }}</p></article>
+    </div>
+  </section>
+  <section class="possibilities-section">
+    <div><p class="eyebrow">Keep comparing</p><h2>Other possibilities</h2></div>
+    <p>Similar leaf changes can have different causes. Compare against <a href="{{ url_for('library') }}">the disease library</a> and ask a local extension service or plant-health professional when symptoms spread.</p>
+    <div class="possibility-list"><span>Septoria leaf spot</span><span>Bacterial spot</span><span>Environmental stress</span></div>
+  </section>
+</div>
+{% endblock %}
