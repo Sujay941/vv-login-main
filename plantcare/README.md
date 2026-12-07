@@ -1,6 +1,6 @@
-# PlantCareAI
+# PlantCare
 
-An isolated Flask plant-care prototype. The existing student-verification app in the repository root is unchanged.
+An isolated Flask plant-care demo. The existing student-verification app in the repository root is unchanged.
 
 ## Run on Windows
 
@@ -19,11 +19,17 @@ Copy-Item .env.example .env
 python app.py
 ```
 
-Open http://127.0.0.1:5000. The `/health` endpoint reports MongoDB connectivity and model status. If MongoDB is unavailable, the pages still run, but the result is held in local demo memory and visibly marked as not saved.
+Open http://127.0.0.1:5000 and choose **Sign in**, create a local demo account, use the demo agronomist, or continue as a guest. Diagnose accepts a photo or the bundled sample leaf. Completed result references are saved in that browser's history; they can be opened or removed there.
+
+The `/health` endpoint reports MongoDB connectivity and model status. If MongoDB is unavailable, uploaded images use temporary local storage and the result page says that the assessment was not saved to MongoDB.
+
+## Account and history limits
+
+Demo account profiles and diagnosis-history references are stored in browser `localStorage`. Passwords are hashed in the browser with PBKDF2/SHA-256; there is no server-side authentication, account recovery, or cross-device sync. This is a front-end demonstration, not production authentication. Photos are sent to this Flask app and saved in MongoDB GridFS when MongoDB is available.
 
 ## Model status
 
-No trained model is included. Every uploaded image currently leads to a fixed **simulated** Tomato Early Blight example. The displayed `94.2%` is not model confidence or accuracy. The result page labels this prominently. Do not use the prototype for diagnosis or treatment decisions.
+No trained model is included. Every uploaded image currently leads to a fixed **simulated** Tomato Early Blight example. The displayed `94.2%` is only a UI example, not model confidence or accuracy. The result page labels this prominently; the low-confidence warning is a UI state for future real model output. Do not use this prototype for diagnosis or treatment decisions.
 
 The upload page's bundled leaf is an illustration, not a photograph. For model evaluation, train and validate against documented data, test on held-out PlantVillage images, and separately assess real photos outside that dataset. Do not combine those results or claim field accuracy without evidence.
 

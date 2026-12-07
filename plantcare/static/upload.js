@@ -6,10 +6,22 @@ const dropZone = document.querySelector("#drop-zone");
 const sampleButton = document.querySelector("#sample-button");
 const previewPlaceholder = document.querySelector("#preview-placeholder");
 const illustrativeSample = document.querySelector("#illustrative-sample");
+const form = document.querySelector("#upload-form");
+const progress = document.querySelector("#diagnosis-progress");
+const uploadStatus = document.querySelector("#upload-status");
 let previewUrl;
 
 function showFile(file, isIllustration = false) {
   if (!file) return;
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!allowedTypes.includes(file.type)) {
+    showUploadError("Choose a JPG, PNG, or WebP image.");
+    return;
+  }
+  if (file.size > 8 * 1024 * 1024) {
+    showUploadError("Choose an image that is 8 MB or smaller.");
+    return;
+  }
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(file);
   preview.src = previewUrl;
@@ -18,9 +30,18 @@ function showFile(file, isIllustration = false) {
   previewPlaceholder.hidden = !isIllustration;
   if (illustrativeSample) illustrativeSample.value = String(isIllustration);
   submitButton.disabled = false;
+  showUploadError("");
 }
 
-input.addEventListener("change", () => showFile(input.files[0]));
+function showUploadError(message) {
+  uploadStatus.textContent = message;
+  uploadStatus.classList.toggle("is-error", Boolean(message));
+}
+
+input.addEventListener("change", () => {
+  showFile(input.files[0]);
+  if (submitButton.disabled && input.files.length) input.value = "";
+});
 
 sampleButton.addEventListener("click", async (event) => {
   event.preventDefault();
@@ -48,9 +69,10 @@ sampleButton.addEventListener("click", async (event) => {
     transfer.items.add(sample);
     input.files = transfer.files;
     showFile(sample, true);
+    URL.revokeObjectURL(imageUrl);
   } catch (error) {
     console.error("Illustrative sample conversion failed", error);
-    fileName.textContent = "Sample could not be loaded. Choose an image file instead.";
+    showUploadError("Sample could not be loaded. Choose an image file instead.");
   } finally {
     sampleButton.disabled = false;
   }
@@ -77,4 +99,33 @@ dropZone.addEventListener("drop", (event) => {
   transfer.items.add(file);
   input.files = transfer.files;
   showFile(file);
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const file = input.files[0];
+  if (!file || submitButton.disabled) {
+    showUploadError("Choose a leaf photo or try the sample leaf first.");
+    return;
+  }
+  submitButton.disabled = true;
+  progress.hidden = false;
+  const steps = Array.from(progress.querySelectorAll("li"));
+  let currentStep = 0;
+  const advance = () => {
+    steps.forEach((step, index) => {
+      step.classList.toggle("is-complete", index < currentStep);
+      step.classList.toggle("is-current", index === currentStep);
+      if (index === currentStep) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    });
+    if (currentStep === steps.length) {
+      HTMLFormElement.prototype.submit.call(form);
+      return;
+    }
+    currentStep += 1;
+    window.setTimeout(advance, 550);
+  };
+  advance();
 });

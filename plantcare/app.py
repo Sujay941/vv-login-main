@@ -39,6 +39,15 @@ DISEASES = [
         "summary": "A common fungal disease that often begins on older leaves.",
         "symptoms": "Brown spots with concentric rings; yellowing around affected tissue.",
         "treatment": "Remove affected leaves, keep foliage dry, and use a locally approved fungicide when appropriate.",
+        "first_steps": [
+            "Remove affected leaves and dispose of them away from the crop.",
+            "Water at soil level and improve airflow around the plant.",
+            "Check nearby plants for similar symptoms.",
+        ],
+        "severe_cases": [
+            "Ask a local agricultural extension service to confirm the cause.",
+            "If a fungicide is recommended, use only a locally approved product and follow its label.",
+        ],
         "prevention": "Rotate crops, space plants for airflow, and water near the soil rather than over leaves.",
     },
     {
@@ -47,6 +56,15 @@ DISEASES = [
         "summary": "A leaf disease favored by humid conditions and poor airflow.",
         "symptoms": "Pale patches on upper leaf surfaces and olive-green growth underneath.",
         "treatment": "Improve ventilation, remove badly affected foliage, and follow local disease guidance.",
+        "first_steps": [
+            "Remove badly affected leaves and avoid handling wet foliage.",
+            "Increase spacing and ventilation around the plant.",
+            "Water near the soil and monitor new growth.",
+        ],
+        "severe_cases": [
+            "Have a local plant-health professional verify the diagnosis.",
+            "Follow local guidance for any treatment; do not apply unapproved products.",
+        ],
         "prevention": "Avoid prolonged leaf wetness and maintain generous spacing between plants.",
     },
     {
@@ -55,6 +73,13 @@ DISEASES = [
         "summary": "Reference entry for leaves without visible disease symptoms.",
         "symptoms": "Even green color and no spreading lesions or unusual patches.",
         "treatment": "No disease treatment indicated. Continue routine plant care and monitoring.",
+        "first_steps": [
+            "Continue routine watering and check the plant during regular care.",
+            "Keep tools clean and avoid unnecessary pesticide use.",
+        ],
+        "severe_cases": [
+            "If symptoms appear or spread, photograph them and seek local expert advice.",
+        ],
         "prevention": "Keep checking new growth and use clean tools when pruning.",
     },
 ]
@@ -108,6 +133,16 @@ def home():
     return render_template("home.html", recent_scans=recent_scans, mongo_available=collection is not None)
 
 
+@app.get("/signin")
+def signin():
+    return render_template("signin.html")
+
+
+@app.get("/history")
+def history():
+    return render_template("history.html")
+
+
 @app.route("/upload", methods=["GET", "POST"])
 def upload():
     if request.method == "GET":
@@ -142,6 +177,8 @@ def upload():
         "image_filename": image_name,
         "disease": "Tomato Early Blight",
         "demo_confidence": "94.2% (simulated; not model confidence)",
+        "confidence": 94.2,
+        "risk": "Moderate risk",
         "model_status": "simulated",
         "illustrative_sample": request.form.get("illustrative_sample") == "true",
         "created_at": datetime.now(timezone.utc),
@@ -185,6 +222,8 @@ def result(scan_id):
         abort(404)
     disease = next((entry for entry in DISEASES if entry["name"] == scan["disease"]), DISEASES[0])
     scan.setdefault("saved_to_mongo", False)
+    scan.setdefault("confidence", 94.2)
+    scan.setdefault("risk", "Moderate risk")
     return render_template("result.html", scan=scan, disease=disease)
 
 

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="page-wrap signin-page">
+  <section class="signin-card" aria-labelledby="signin-title">
+    <p class="eyebrow">A little more confidence in the field</p>
+    <h1 id="signin-title">Welcome to PlantCare</h1>
+    <p class="signin-intro">Sign in to keep your demo checks together, or continue as a guest.</p>
+    <div class="auth-tabs" role="tablist" aria-label="Account options">
+      <button class="auth-tab is-active" id="signin-tab" type="button" role="tab" aria-selected="true" aria-controls="signin-panel">Sign in</button>
+      <button class="auth-tab" id="signup-tab" type="button" role="tab" aria-selected="false" aria-controls="signup-panel">Create account</button>
+    </div>
+    <p class="auth-status" id="auth-status" role="status" aria-live="polite"></p>
+    <form class="auth-form" id="signin-panel" role="tabpanel" aria-labelledby="signin-tab">
+      <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button button-dark auth-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form>
+    <form class="auth-form" id="signup-panel" role="tabpanel" aria-labelledby="signup-tab" hidden>
+      <label>Your name<input name="name" type="text" autocomplete="name" maxlength="80" required></label>
+      <label>Email address<input name="email" type="email" autocomplete="email" required></label>
+      <label>Role
+        <select name="role" required>
+          <option value="">Choose your role</option>
+          <option>Farmer</option>
+          <option>Agronomist</option>
+          <option>Student</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required><small>Use at least 8 characters.</small></label>
+      <button class="button button-dark auth-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="auth-divider"><span>or try the demo</span></div>
+    <button class="demo-login" id="demo-login" type="button"><span class="demo-avatar" aria-hidden="true">A</span><span><strong>Demo agronomist login</strong><small>Explore with a sample account</small></span><span aria-hidden="true">→</span></button>
+    <button class="guest-login" id="guest-login" type="button">Continue as guest</button>
+    <p class="browser-account-note">Demo account details are stored only in this browser. Passwords are hashed locally; this is not production authentication.</p>
+  </section>
+</div>
+{% endblock %}

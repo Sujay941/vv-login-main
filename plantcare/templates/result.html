@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Assessment result{% endblock %}
 {% block content %}
-<div class="page-wrap result-page">
+<div class="page-wrap result-page" data-scan-id="{{ scan._id }}">
   <div class="result-topline"><a class="back-link" href="{{ url_for('upload') }}"><span aria-hidden="true">&#8592;</span> New scan</a><span class="result-id">ASSESSMENT / {{ scan._id[:8] }}</span></div>
+  <p class="result-save-status" id="result-save-status" role="status" aria-live="polite"></p>
   <div class="demo-warning" role="note">
     <span class="warning-symbol" aria-hidden="true">!</span>
     <div><strong>Simulated result — not a real model prediction</strong><p>The disease label and 94.2% figure below are fixed demo content. The percentage is not model confidence or an accuracy claim.</p></div>
@@ -19,7 +20,13 @@
       <p class="eyebrow">Demo assessment <span class="eyebrow-rule"></span>{{ scan.created_at.strftime('%b %d, %Y') if scan.created_at else '' }}</p>
       <h1 id="result-title">{{ disease.name }}</h1>
       <p class="host-label">{{ disease.host }} <span aria-hidden="true">/</span> {{ disease.summary }}</p>
-      <div class="demo-score"><strong>94.2%</strong><span>simulated display value<br><b>not model confidence</b></span></div>
+      <div class="result-tags"><span class="risk-tag">{{ scan.risk }}</span><span class="demo-tag">Demo result</span></div>
+      <div class="confidence-heading"><span>Confidence display</span><strong>{{ scan.confidence }}%</strong></div>
+      <div class="confidence-track" role="progressbar" aria-label="Illustrative confidence display" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ scan.confidence }}"><span style="width: {{ scan.confidence }}%"></span></div>
+      <p class="confidence-disclaimer">Illustrative UI value only — this is not model confidence.</p>
+      {% if scan.confidence < 70 %}
+        <div class="low-confidence-warning" role="alert"><strong>Low confidence — treat this result as uncertain.</strong><span>Compare the symptoms and ask a local plant-health professional before taking action.</span></div>
+      {% endif %}
       <p class="result-note">This fixed example is shown to demonstrate the result layout. It was not inferred from the uploaded image.</p>
     </div>
   </section>
@@ -27,13 +34,24 @@
     <div class="section-heading"><div><p class="eyebrow">Use as a reference</p><h2 id="guidance-title">What to look for</h2></div><p>Symptoms can overlap. Compare the whole plant and its growing conditions.</p></div>
     <div class="guidance-grid">
       <article class="guidance-item"><span class="guidance-index">01 / SYMPTOMS</span><h3>Signs to inspect</h3><p>{{ disease.symptoms }}</p></article>
-      <article class="guidance-item"><span class="guidance-index">02 / TREATMENT</span><h3>Care options</h3><p>{{ disease.treatment }}</p></article>
+      <article class="guidance-item"><span class="guidance-index">02 / TREATMENT</span><h3>Care options</h3>
+        <div class="treatment-tabs" role="tablist" aria-label="Treatment severity">
+          <button class="treatment-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="first-steps">First steps</button>
+          <button class="treatment-tab" type="button" role="tab" aria-selected="false" aria-controls="severe-cases">Severe cases</button>
+        </div>
+        <div class="treatment-panel" id="first-steps" role="tabpanel">
+          <ul>{% for step in disease.first_steps %}<li>{{ step }}</li>{% endfor %}</ul>
+        </div>
+        <div class="treatment-panel" id="severe-cases" role="tabpanel" hidden>
+          <ul>{% for step in disease.severe_cases %}<li>{{ step }}</li>{% endfor %}</ul>
+        </div>
+      </article>
       <article class="guidance-item"><span class="guidance-index">03 / PREVENTION</span><h3>Reduce risk</h3><p>{{ disease.prevention }}</p></article>
     </div>
   </section>
   <section class="possibilities-section">
     <div><p class="eyebrow">Keep comparing</p><h2>Other possibilities</h2></div>
-    <p>Similar leaf changes can have different causes. Compare against <a href="{{ url_for('library') }}">the disease library</a> and ask a local extension service or plant-health professional when symptoms spread.</p>
+    <p>Similar leaf changes can have different causes. These possibilities are not ranked or ruled out by the demo. Seek local advice if symptoms spread.</p>
     <div class="possibility-list"><span>Septoria leaf spot</span><span>Bacterial spot</span><span>Environmental stress</span></div>
   </section>
 </div>

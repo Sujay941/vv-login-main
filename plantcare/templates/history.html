@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<div class="page-wrap history-page">
+  <div class="history-heading">
+    <div><p class="eyebrow">Your saved checks</p><h1>Diagnosis history</h1><p>Revisit a result or remove it from this browser.</p></div>
+    <a class="button button-dark" href="{{ url_for('upload') }}">New diagnosis <span aria-hidden="true">→</span></a>
+  </div>
+  <p class="browser-history-note">History is stored in this browser under your current demo account.</p>
+  <p class="history-status" id="history-status" role="status" aria-live="polite"></p>
+  <div class="history-list" id="history-list" aria-live="polite"></div>
+  <template id="history-row-template">
+    <article class="history-row">
+      <div class="history-thumb"><img alt=""></div>
+      <div class="history-details"><span class="history-date"></span><h2></h2><p></p></div>
+      <div class="history-actions"><a class="history-open">Open</a><button class="history-delete" type="button">Delete</button></div>
+    </article>
+  </template>
+</div>
+{% endblock %}

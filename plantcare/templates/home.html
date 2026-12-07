@@ -4,9 +4,9 @@
 <div class="page-wrap home-page screenshot-home">
   <section class="home-feature" aria-labelledby="home-title">
     <div class="feature-copy">
-      <h1 id="home-title">See what is wrong<br>with a leaf before it<br>spreads.</h1>
-      <p class="feature-description">Upload a photo of a tomato, potato or pepper leaf. PlantCare AI names the disease, shows how severe it is, and lets what to do next.</p>
-      <a class="button button-lime" href="{{ url_for('upload') }}">Check a leaf</a>
+      <h1 id="home-title">Know what's wrong<br>with your crop.</h1>
+      <p class="feature-description">Get a clear place to start when your plant's leaves don't look right. Add a photo and explore a simple, guided demo diagnosis.</p>
+      <a class="button button-lime" id="home-start" href="{{ url_for('signin') }}">Start a diagnosis <span aria-hidden="true">→</span></a>
     </div>
     <div class="feature-image screenshot-leaf" role="img" aria-label="Illustration of a leaf with an early blight spot">
       <img src="{{ url_for('static', filename='sample-leaf.svg') }}" alt="Leaf illustration with an early blight spot">
@@ -17,15 +17,15 @@
   <section class="how-section" aria-labelledby="how-title">
     <h2 id="how-title">How it works</h2>
     <ol>
-      <li>Upload a clear photo of one leaf.</li>
-      <li>The model scans it. A MobileNetV2 network trained on PlantVillage images predicts the disease.</li>
-      <li>Get guidance. Symptoms, treatment and prevention appear with the confidence score.</li>
+      <li>Take a clear photo of one leaf in even daylight.</li>
+      <li>Review a guided sample assessment and its confidence display.</li>
+      <li>Compare symptoms and explore practical next steps.</li>
     </ol>
   </section>
 
   <section class="recent-section supported-crops" aria-labelledby="recent-title">
     <h2 id="recent-title">Supported crops</h2>
-    <p>Tomato, potato and pepper. See every disease we can recognise in the <a href="{{ url_for('library') }}">disease library</a></p>
+    <p>Try a sample leaf or upload a clear photo of your own. Every result in this demo is illustrative, not a real diagnosis.</p>
   </section>
 
 </div>

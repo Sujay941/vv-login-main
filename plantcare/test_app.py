@@ -17,7 +17,7 @@ class PlantCareRoutesTest(unittest.TestCase):
         self.client = app.test_client()
 
     def test_primary_pages_render(self):
-        for path in ("/", "/upload", "/library", "/about"):
+        for path in ("/", "/signin", "/history", "/upload", "/library", "/about"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
@@ -53,7 +53,28 @@ class PlantCareRoutesTest(unittest.TestCase):
         self.assertIn(b"not model confidence", response.data)
         self.assertIn(b"not saved to MongoDB", response.data)
         self.assertIn(b"generated illustration, not a real plant photo", response.data)
+        self.assertIn(b"Confidence display", response.data)
+        self.assertIn(b"Moderate risk", response.data)
+        self.assertIn(b"First steps", response.data)
+        self.assertIn(b"Severe cases", response.data)
         self.assertEqual(len(DEMO_SCANS), 1)
+
+    def test_low_confidence_result_warns_the_user(self):
+        scan_id = "low-confidence"
+        DEMO_SCANS[scan_id] = {
+            "_id": scan_id,
+            "image_filename": "leaf.png",
+            "original_filename": "leaf.png",
+            "disease": "Tomato Early Blight",
+            "confidence": 62,
+            "risk": "Moderate risk",
+            "created_at": None,
+        }
+
+        response = self.client.get(f"/result/{scan_id}")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b"Low confidence", response.data)
 
     def test_upload_stores_image_in_gridfs_and_record_in_mongodb(self):
         image_buffer = BytesIO()

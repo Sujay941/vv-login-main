@@ -4,7 +4,7 @@
 <div class="page-wrap narrow-page screenshot-upload">
   <div class="page-intro">
     <h1>Check a leaf</h1>
-    <p>Use one leaf, in daylight, filling most of the frame. JPG or PNG, up to 8 MB.</p>
+    <p>Choose one clear leaf photo in soft daylight. Keep the leaf in focus and fill most of the frame.</p>
   </div>
   {% if not mongo_available %}
     <p class="storage-warning" role="status">MongoDB is unavailable. This demo result will not be saved.</p>
@@ -20,6 +20,7 @@
           <span>or <u>browse files</u></span>
           <small>JPG, PNG, or WebP · up to 8 MB</small>
         </label>
+        <p class="upload-status" id="upload-status" role="status" aria-live="polite"></p>
         <div class="upload-tip"><span class="tip-mark" aria-hidden="true">i</span><p>For useful observations, photograph one leaf in even daylight. Avoid filters and heavy shadows.</p></div>
       </div>
       <aside class="preview-panel" aria-labelledby="preview-title">
@@ -29,12 +30,17 @@
           <span class="preview-placeholder" id="preview-placeholder">Illustration only</span>
         </div>
         <p class="file-name" id="file-name">No photo selected</p>
-        <button class="sample-button" id="sample-button" type="button">Use illustrative sample <span aria-hidden="true">&#8594;</span></button>
+        <button class="sample-button" id="sample-button" type="button">Try sample leaf <span aria-hidden="true">&#8594;</span></button>
       </aside>
     </div>
+    <ol class="diagnosis-progress" id="diagnosis-progress" aria-label="Diagnosis progress" hidden>
+      <li class="is-current" data-progress-step="1"><span>01</span> Preparing photo</li>
+      <li data-progress-step="2"><span>02</span> Checking symptoms</li>
+      <li data-progress-step="3"><span>03</span> Building result</li>
+    </ol>
     <div class="upload-submit-row">
-      <p>By continuing, you understand this demo does not make a real diagnosis.</p>
-      <button class="button button-dark" type="submit" id="submit-button" disabled>Review demo result <span aria-hidden="true">&#8594;</span></button>
+      <p>Demo results are illustrative and are not generated from your photo.</p>
+      <button class="button button-dark" type="submit" id="submit-button" disabled>See demo result <span aria-hidden="true">&#8594;</span></button>
     </div>
   </form>
 </div>
